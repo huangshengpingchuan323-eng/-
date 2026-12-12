@@ -1,89 +1,48 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<style>
-  /* 画面全体の横はみ出しを防止 */
-  html, body {
-    max-width: 100% !important;
-    overflow-x: hidden !important;
-    margin: 0 !important;
-    padding: 8px !important;
-    box-sizing: border-box !important;
-  }
-  * {
-    box-sizing: border-box !important;
-  }
-  /* コンテナやカード、ボタンの横幅をスマホ画面に合わせる */
-  div, section, main, header {
-    max-width: 100% !important;
-  }
-  /* 横並びのカードやボタンを折り返し・縦並びにして右端切れを防ぐ */
-  @media screen and (max-width: 768px) {
-    [style*="display: flex"], [style*="display:flex"], .stats, .tabs, .controls, .actions {
-      flex-wrap: wrap !important;
-    }
-    [style*="grid-template-columns"] {
-      grid-template-columns: 1fr !important;
-    }
-  }
-</style>
-  <!DOCTYPE html>
-<html lang="ja">
-<head>
-  <meta charset="UTF-8">
-  <!-- ↓ この1行を追加します -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ページタイトル</title>
-</head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>英単語マスター 296＋（自動暗記・CSV/JSON追加・自動保存強化版）</title>
+<title>英単語マスター 296＋ Ver 2.2（四択クイズ完備）</title>
 <style>
   :root {
-    --primary: #2563eb;
-    --primary-dark: #1d4ed8;
-    --bg: #f8fafc;
-    --card: #ffffff;
-    --text: #0f172a;
-    --muted: #64748b;
-    --border: #e2e8f0;
-    --success: #16a34a;
-    --warning: #d97706;
-    --danger: #dc2626;
+    --primary: #2563eb; --bg: #f8fafc; --card: #ffffff;
+    --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
+    --success: #16a34a; --warning: #d97706; --danger: #dc2626;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.5;
-    padding: 16px;
+    background: var(--bg); color: var(--text); line-height: 1.5; padding: 16px;
   }
   .container { max-width: 960px; margin: 0 auto; }
   header {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
     gap: 12px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid var(--border);
   }
-  h1 { font-size: 1.35rem; font-weight: 700; }
+  h1 { font-size: 1.3rem; font-weight: 700; }
+  .ver-tag {
+    font-size: 0.75rem; background: #dbeafe; color: var(--primary);
+    padding: 2px 8px; border-radius: 6px; vertical-align: middle; margin-left: 6px;
+  }
   .save-badge {
     font-size: 0.8rem; padding: 4px 10px; border-radius: 999px;
     background: #dcfce7; color: var(--success); font-weight: 600;
   }
   .stats-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
     gap: 10px; margin-bottom: 16px;
   }
   .stat-card {
     background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-    padding: 12px; text-align: center;
+    padding: 10px; text-align: center;
   }
-  .stat-val { font-size: 1.4rem; font-weight: 700; color: var(--primary); }
+  .stat-val { font-size: 1.35rem; font-weight: 700; color: var(--primary); }
   .stat-label { font-size: 0.78rem; color: var(--muted); }
   .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
   .tab-btn {
-    padding: 8px 16px; border: 1px solid var(--border); background: var(--card);
-    border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
+    padding: 8px 14px; border: 1px solid var(--border); background: var(--card);
+    border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.88rem;
   }
   .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
   .panel { display: none; }
@@ -97,69 +56,82 @@
   }
   button {
     padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer;
-    font-weight: 600; font-size: 0.88rem; transition: opacity 0.15s;
+    font-weight: 600; font-size: 0.88rem;
   }
-  button:hover { opacity: 0.9; }
   .btn-primary { background: var(--primary); color: #fff; }
   .btn-success { background: var(--success); color: #fff; }
   .btn-warning { background: var(--warning); color: #fff; }
   .btn-danger { background: var(--danger); color: #fff; }
   .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
 
-  /* フラッシュカード */
-  .flashcard {
+  .flashcard, .quiz-card {
     background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-    padding: 36px 24px; text-align: center; min-height: 270px;
-    display: flex; flex-direction: column; justify-content: center; align-items: center;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.04); margin-bottom: 14px; cursor: pointer;
-    position: relative;
+    padding: 36px 20px 24px; text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.04); margin-bottom: 14px; position: relative;
+  }
+  .flashcard {
+    min-height: 240px; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; cursor: pointer;
   }
   .card-meta {
     position: absolute; top: 14px; left: 16px; right: 16px;
     display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted);
   }
-  .word-en { font-size: 2.2rem; font-weight: 800; margin-bottom: 8px; letter-spacing: 0.02em; }
-  .word-pos { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; }
-  .word-ja { font-size: 1.45rem; font-weight: 700; color: var(--primary); margin-top: 8px; }
-  .word-ex { font-size: 0.92rem; color: var(--muted); margin-top: 10px; max-width: 600px; }
+  .word-en, .quiz-question { font-size: 2rem; font-weight: 800; margin: 10px 0 6px; word-break: break-word; }
+  .word-pos { font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
+  .word-ja { font-size: 1.4rem; font-weight: 700; color: var(--primary); margin-top: 8px; }
+  .word-ex { font-size: 0.9rem; color: var(--muted); margin-top: 8px; max-width: 600px; }
   .hidden { display: none !important; }
   .rating-bar { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 
-  /* 自動暗記進捗バー */
+  /* 四択クイズ選択肢 */
+  .quiz-choices {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px;
+  }
+  @media (max-width: 600px) { .quiz-choices { grid-template-columns: 1fr; } }
+  .choice-btn {
+    background: #fff; border: 2px solid var(--border); color: var(--text);
+    padding: 14px 16px; border-radius: 10px; text-align: left;
+    font-size: 0.95rem; font-weight: 600; display: flex; align-items: center; gap: 10px;
+  }
+  .choice-btn:hover:not(:disabled) { border-color: var(--primary); background: #eff6ff; }
+  .choice-btn:disabled { cursor: default; opacity: 1; }
+  .choice-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; border-radius: 6px; background: #f1f5f9;
+    color: var(--muted); font-size: 0.8rem; font-weight: 700; flex-shrink: 0;
+  }
+  .choice-btn.correct { background: #dcfce7; border-color: var(--success); color: #14532d; }
+  .choice-btn.correct .choice-num { background: var(--success); color: #fff; }
+  .choice-btn.wrong { background: #fee2e2; border-color: var(--danger); color: #7f1d1d; }
+  .choice-btn.wrong .choice-num { background: var(--danger); color: #fff; }
+  .quiz-feedback { margin-top: 14px; padding: 10px; border-radius: 8px; font-weight: 700; }
+  .fb-ok { background: #dcfce7; color: #15803d; }
+  .fb-ng { background: #fee2e2; color: #b91c1c; }
+
   .auto-progress-wrap {
     width: 100%; height: 6px; background: var(--border); border-radius: 999px;
     overflow: hidden; margin-bottom: 12px;
   }
   .auto-progress-bar { height: 100%; width: 0%; background: var(--primary); transition: width 0.1s linear; }
-
-  /* テーブル */
-  .table-wrap {
-    background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto;
-  }
+  .table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
   th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
   th { background: #f1f5f9; font-weight: 700; }
-  .badge {
-    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
-  }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
   .b-new { background: #e2e8f0; color: #334155; }
   .b-learning { background: #fef3c7; color: #b45309; }
   .b-mastered { background: #dcfce7; color: #15803d; }
-
-  /* アップロードエリア */
-  .upload-box {
-    background: var(--card); border: 2px dashed #94a3b8; border-radius: 12px;
-    padding: 20px; margin-bottom: 16px;
-  }
-  .upload-box h3 { font-size: 1.05rem; margin-bottom: 8px; }
-  .upload-box p { font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
-  textarea.bulk-input { width: 100%; height: 120px; font-family: monospace; margin-bottom: 10px; }
+  .upload-box { background: var(--card); border: 2px dashed #94a3b8; border-radius: 12px; padding: 18px; margin-bottom: 14px; }
+  .upload-box h3 { font-size: 1rem; margin-bottom: 6px; }
+  .upload-box p { font-size: 0.84rem; color: var(--muted); margin-bottom: 10px; }
+  textarea.bulk-input { width: 100%; height: 110px; font-family: monospace; margin-bottom: 10px; }
 </style>
 </head>
 <body>
 <div class="container">
   <header>
-    <h1>📘 英単語マスター 296＋</h1>
+    <h1>📘 英単語マスター 296＋ <span class="ver-tag">Ver 2.2 四択クイズ完備</span></h1>
     <div style="display:flex; gap:8px; align-items:center;">
       <span id="saveStatus" class="save-badge">● 自動保存済み</span>
       <button class="btn-outline" onclick="exportBackup()">バックアップ出力</button>
@@ -173,14 +145,16 @@
     <div class="stat-card"><div class="stat-val" id="statNew" style="color:var(--muted)">0</div><div class="stat-label">未学習</div></div>
   </div>
 
+  <!-- メインタブ -->
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('study', this)">通常学習</button>
+    <button class="tab-btn" onclick="switchTab('quiz', this)">📝 四択クイズ</button>
     <button class="tab-btn" onclick="switchTab('auto', this)">自動暗記モード</button>
     <button class="tab-btn" onclick="switchTab('list', this)">単語一覧・検索</button>
     <button class="tab-btn" onclick="switchTab('upload', this)">単語アップロード・管理</button>
   </div>
 
-  <!-- 1. 通常学習パネル -->
+  <!-- 1. 通常学習 -->
   <div id="panel-study" class="panel active">
     <div class="controls">
       <select id="studyFilter" onchange="resetStudyQueue()">
@@ -193,7 +167,6 @@
       <button class="btn-outline" onclick="shuffleStudyQueue()">シャッフル</button>
       <button class="btn-outline" onclick="speakCurrent()">🔊 発音</button>
     </div>
-
     <div class="flashcard" onclick="revealAnswer()">
       <div class="card-meta">
         <span id="cardIndex">1 / 296</span>
@@ -205,9 +178,8 @@
         <div class="word-ja" id="cardJa"></div>
         <div class="word-ex" id="cardEx"></div>
       </div>
-      <div id="tapHint" style="font-size:0.82rem; color:var(--muted); margin-top:16px;">クリックまたは Space キーで意味を表示</div>
+      <div id="tapHint" style="font-size:0.82rem; color:var(--muted); margin-top:14px;">タップまたは Space キーで意味を表示</div>
     </div>
-
     <div class="rating-bar">
       <button class="btn-danger" onclick="rateWord(0)">× もう一度 (1)</button>
       <button class="btn-warning" onclick="rateWord(1)">△ 曖昧 (2)</button>
@@ -215,7 +187,42 @@
     </div>
   </div>
 
-  <!-- 2. 自動暗記モードパネル -->
+  <!-- 2. 四択クイズ -->
+  <div id="panel-quiz" class="panel">
+    <div class="controls">
+      <select id="quizFilter" onchange="resetQuiz()">
+        <option value="all">全単語から出題</option>
+        <option value="unmastered">未習得のみ（未学習＋学習中）</option>
+        <option value="learning">学習中のみ</option>
+        <option value="new">未学習のみ</option>
+        <option value="custom">追加単語のみ</option>
+      </select>
+      <select id="quizDirection" onchange="renderQuizQuestion()">
+        <option value="en2ja">英単語 → 日本語</option>
+        <option value="ja2en">日本語 → 英単語</option>
+      </select>
+      <label style="font-size:0.85rem;"><input type="checkbox" id="quizAutoAdvance" checked> 正解で自動次問</label>
+      <label style="font-size:0.85rem;"><input type="checkbox" id="quizVoice" checked> 音声</label>
+      <button class="btn-outline" onclick="resetQuiz()">リセット</button>
+    </div>
+    <div class="quiz-card">
+      <div class="card-meta">
+        <span id="quizProgress">問題 1</span>
+        <span id="quizScoreText">正解: 0 / 0（連続 0）</span>
+      </div>
+      <div class="quiz-question" id="quizQuestion">loading...</div>
+      <div class="word-pos" id="quizPos"></div>
+      <button class="btn-outline" style="padding:4px 10px; font-size:0.8rem;" onclick="speakQuizWord()">🔊 発音を聞く</button>
+      <div class="quiz-choices" id="quizChoices"></div>
+      <div id="quizFeedback" class="quiz-feedback hidden"></div>
+      <div id="quizEx" class="word-ex" style="margin:10px auto 0;"></div>
+      <div style="margin-top:14px;">
+        <button id="quizNextBtn" class="btn-primary hidden" onclick="nextQuizQuestion()">次の問題へ (Enter)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 自動暗記モード -->
   <div id="panel-auto" class="panel">
     <div class="controls">
       <select id="autoFilter">
@@ -223,25 +230,14 @@
         <option value="all">全単語</option>
         <option value="learning">学習中のみ</option>
       </select>
-      <label style="font-size:0.85rem;">英→日 秒数:
-        <input type="number" id="autoDelayFront" value="2.5" min="0.5" max="15" step="0.5" style="width:65px;">
-      </label>
-      <label style="font-size:0.85rem;">意味表示 秒数:
-        <input type="number" id="autoDelayBack" value="2.5" min="0.5" max="15" step="0.5" style="width:65px;">
-      </label>
-      <label style="font-size:0.85rem;">
-        <input type="checkbox" id="autoVoice" checked> 自動音声
-      </label>
+      <label style="font-size:0.85rem;">英→日 秒数: <input type="number" id="autoDelayFront" value="2.5" min="0.5" max="15" step="0.5" style="width:65px;"></label>
+      <label style="font-size:0.85rem;">意味表示 秒数: <input type="number" id="autoDelayBack" value="2.5" min="0.5" max="15" step="0.5" style="width:65px;"></label>
+      <label style="font-size:0.85rem;"><input type="checkbox" id="autoVoice" checked> 自動音声</label>
       <button id="autoToggleBtn" class="btn-primary" onclick="toggleAutoPlay()">▶ 自動暗記スタート</button>
     </div>
-
     <div class="auto-progress-wrap"><div class="auto-progress-bar" id="autoProgressBar"></div></div>
-
     <div class="flashcard" style="cursor:default;">
-      <div class="card-meta">
-        <span id="autoIndex">待機中</span>
-        <span id="autoPhase">停止中</span>
-      </div>
+      <div class="card-meta"><span id="autoIndex">待機中</span><span id="autoPhase">停止中</span></div>
       <div class="word-en" id="autoEn">スタートを押してください</div>
       <div class="word-pos" id="autoPos"></div>
       <div id="autoAnswerArea" class="hidden">
@@ -251,10 +247,10 @@
     </div>
   </div>
 
-  <!-- 3. 単語一覧パネル -->
+  <!-- 4. 単語一覧・検索 -->
   <div id="panel-list" class="panel">
     <div class="controls">
-      <input type="text" id="searchInput" placeholder="英単語・日本語で検索..." oninput="renderTable()" style="flex:1; min-width:200px;">
+      <input type="text" id="searchInput" placeholder="英単語・日本語で検索..." oninput="renderTable()" style="flex:1; min-width:180px;">
       <select id="listStatusFilter" onchange="renderTable()">
         <option value="all">全ステータス</option>
         <option value="0">未学習</option>
@@ -264,33 +260,28 @@
     </div>
     <div class="table-wrap">
       <table>
-        <thead>
-          <tr><th>#</th><th>英単語</th><th>品詞</th><th>意味</th><th>状態</th><th>操作</th></tr>
-        </thead>
+        <thead><tr><th>#</th><th>英単語</th><th>品詞</th><th>意味</th><th>状態</th><th>操作</th></tr></thead>
         <tbody id="wordTableBody"></tbody>
       </table>
     </div>
   </div>
 
-  <!-- 4. 単語アップロード・管理パネル -->
+  <!-- 5. 単語アップロード・管理 -->
   <div id="panel-upload" class="panel">
     <div class="upload-box">
       <h3>📁 ファイルから単語をアップロード（CSV / TSV / JSON）</h3>
-      <p>CSV/TSV形式: <code>英単語,意味,品詞(任意),例文(任意)</code>（1行1単語・ヘッダ自動判定）<br>
-         JSON形式: <code>[{"en":"apple","ja":"りんご","pos":"名","ex":"..."}]</code></p>
+      <p>CSV/TSV形式: <code>英単語,意味,品詞(任意),例文(任意)</code> / JSON形式: <code>[{"en":"...","ja":"..."}]</code></p>
       <input type="file" id="fileUploader" accept=".csv,.tsv,.txt,.json" onchange="handleFileUpload(event)">
     </div>
-
     <div class="upload-box">
       <h3>✍️ テキスト貼り付けで一括追加</h3>
-      <p>カンマ区切りまたはタブ区切りで貼り付けてください（例: <code>ubiquitous,至る所にある,形,Smartphones are ubiquitous.</code>）</p>
+      <p>カンマ区切りまたはタブ区切りで貼り付けてください（例: <code>ubiquitous,至る所にある,形</code>）</p>
       <textarea id="bulkTextarea" class="bulk-input" placeholder="abandon,見捨てる,動,Never abandon hope.&#10;benevolent,慈悲深い,形"></textarea>
-      <div style="display:flex; gap:8px;">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn-primary" onclick="importFromTextarea()">単語を追加する</button>
         <button class="btn-outline" onclick="downloadTemplateCSV()">テンプレートCSVをダウンロード</button>
       </div>
     </div>
-
     <div class="upload-box" style="border-color:#fca5a5;">
       <h3>⚙️ データ復元・初期化</h3>
       <p>バックアップJSONの復元や、学習履歴のリセットを行えます。</p>
@@ -303,7 +294,6 @@
 </div>
 
 <script>
-// === 1. 全296語 ベースデータ ===
 const BASE_WORDS_RAW = [
   ["abandon","見捨てる、断念する","動"],["abstract","抽象的な、要約","形"],["academic","学問の、大学の","形"],
   ["accelerate","加速する","動"],["access","接近、利用権","名"],["accommodate","収容する、適応させる","動"],
@@ -400,48 +390,35 @@ const BASE_WORDS_RAW = [
   ["distinct","明確に異なる、明白な","形"],["distinguish","区別する、見分ける","動"],["distort","ゆがめる","動"],
   ["distract","注意をそらす","動"],["distribute","分配する、流通させる","動"],["diverse","多様な","形"],
   ["domestic","国内の、家庭の","形"],["dominate","支配する、優勢である","動"],["donate","寄付する","動"],
-  ["draft","草稿、下書き、徴兵","名"],["dramatic","劇的な、目覚ましい","形"],["duration","持続期間","名"]
+  ["draft","草稿、下書き、徴兵","名"],["dramatic","劇的な、目覚ましい","形"],["duration","持続期間","名"],
+  ["eager","熱心な、切望して","形"],["earn","稼ぐ、得る","動"],["ecology","生態学、環境","名"],
+  ["economic","経済の、採算が合う","形"],["edit","編集する","動"],["efficient","効率的な","形"],
+  ["elaborate","精巧な、詳しく述べる","形"],["elderly","年配の","形"]
 ];
 
-// === 2. ストレージ・自動保存管理（localStorage + IndexedDB冗長化） ===
 const STORAGE_KEY = "vocab_master_296_state_v2";
 const IDB_NAME = "VocabMaster296DB";
 const IDB_STORE = "appState";
 
-let words = [];
-let studyQueue = [];
-let studyIdx = 0;
-let isRevealed = false;
-let autoTimer = null;
-let autoProgressTimer = null;
-let autoRunning = false;
-let autoQueue = [];
-let autoIdx = 0;
+let words = [], studyQueue = [], studyIdx = 0, isRevealed = false;
+let autoTimer = null, autoProgressTimer = null, autoRunning = false, autoQueue = [], autoIdx = 0;
 let saveDebounceTimer = null;
+let quizPool = [], quizCurrent = null, quizChoicesData = [], quizAnswered = false;
+let quizTotalCount = 0, quizCorrectCount = 0, quizStreak = 0, quizNextTimer = null;
 
 function createInitialWords() {
   return BASE_WORDS_RAW.map((w, i) => ({
-    id: `base_${i + 1}`,
-    en: w[0],
-    ja: w[1],
-    pos: w[2] || "",
-    ex: w[3] || "",
-    status: 0, // 0:未学習, 1:学習中, 2:習得済み
-    reviews: 0,
-    isCustom: false,
-    updatedAt: Date.now()
+    id: `base_${i + 1}`, en: w[0], ja: w[1], pos: w[2] || "", ex: w[3] || "",
+    status: 0, reviews: 0, isCustom: false, updatedAt: Date.now()
   }));
 }
 
 function openIDB() {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     if (!window.indexedDB) return resolve(null);
     const req = indexedDB.open(IDB_NAME, 1);
     req.onupgradeneeded = (e) => {
-      const db = e.target.result;
-      if (!db.objectStoreNames.contains(IDB_STORE)) {
-        db.createObjectStore(IDB_STORE);
-      }
+      if (!e.target.result.objectStoreNames.contains(IDB_STORE)) e.target.result.createObjectStore(IDB_STORE);
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => resolve(null);
@@ -452,9 +429,8 @@ async function saveToIDB(data) {
   try {
     const db = await openIDB();
     if (!db) return;
-    const tx = db.transaction(IDB_STORE, "readwrite");
-    tx.objectStore(IDB_STORE).put(data, "main");
-  } catch (e) { console.warn("IDB save skipped", e); }
+    db.transaction(IDB_STORE, "readwrite").objectStore(IDB_STORE).put(data, "main");
+  } catch (e) {}
 }
 
 async function loadFromIDB() {
@@ -462,8 +438,7 @@ async function loadFromIDB() {
     const db = await openIDB();
     if (!db) return null;
     return new Promise((resolve) => {
-      const tx = db.transaction(IDB_STORE, "readonly");
-      const req = tx.objectStore(IDB_STORE).get("main");
+      const req = db.transaction(IDB_STORE, "readonly").objectStore(IDB_STORE).get("main");
       req.onsuccess = () => resolve(req.result || null);
       req.onerror = () => resolve(null);
     });
@@ -473,29 +448,16 @@ async function loadFromIDB() {
 function setSaveBadge(state) {
   const badge = document.getElementById("saveStatus");
   if (state === "saving") {
-    badge.textContent = "↻ 自動保存中...";
-    badge.style.background = "#fef3c7";
-    badge.style.color = "#b45309";
+    badge.textContent = "↻ 自動保存中..."; badge.style.background = "#fef3c7"; badge.style.color = "#b45309";
   } else {
-    const now = new Date();
-    const timeStr = now.toTimeString().slice(0, 5);
-    badge.textContent = `● 自動保存済み (${timeStr})`;
-    badge.style.background = "#dcfce7";
-    badge.style.color = "#15803d";
+    badge.textContent = `● 自動保存済み (${new Date().toTimeString().slice(0, 5)})`;
+    badge.style.background = "#dcfce7"; badge.style.color = "#15803d";
   }
 }
 
 function persistStateImmediate() {
-  const payload = {
-    version: 2,
-    savedAt: Date.now(),
-    words: words
-  };
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-  } catch (e) {
-    console.error("localStorage save failed", e);
-  }
+  const payload = { version: 2, savedAt: Date.now(), words };
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (e) {}
   saveToIDB(payload);
   setSaveBadge("saved");
 }
@@ -503,73 +465,56 @@ function persistStateImmediate() {
 function triggerAutoSave() {
   setSaveBadge("saving");
   clearTimeout(saveDebounceTimer);
-  saveDebounceTimer = setTimeout(() => {
-    persistStateImmediate();
-  }, 200);
+  saveDebounceTimer = setTimeout(persistStateImmediate, 200);
 }
 
-// ページ離脱時・非表示時にも即時保存
 window.addEventListener("beforeunload", persistStateImmediate);
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden") persistStateImmediate();
-});
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") persistStateImmediate(); });
 
 async function initApp() {
   let loaded = null;
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) loaded = JSON.parse(raw);
-  } catch (e) {}
-
-  if (!loaded) {
-    loaded = await loadFromIDB();
-  }
+  try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) loaded = JSON.parse(raw); } catch (e) {}
+  if (!loaded) loaded = await loadFromIDB();
 
   if (loaded && Array.isArray(loaded.words) && loaded.words.length > 0) {
     words = loaded.words;
-    // 既存の296語に欠けがあれば補完マージ
     const existingEn = new Set(words.map(w => w.en.toLowerCase()));
     BASE_WORDS_RAW.forEach((bw, idx) => {
       if (!existingEn.has(bw[0].toLowerCase())) {
         words.push({
-          id: `base_${idx + 1}`, en: bw[0], ja: bw[1], pos: bw[2] || "",
-          ex: bw[3] || "", status: 0, reviews: 0, isCustom: false, updatedAt: Date.now()
+          id: `base_${idx + 1}`, en: bw[0], ja: bw[1], pos: bw[2] || "", ex: bw[3] || "",
+          status: 0, reviews: 0, isCustom: false, updatedAt: Date.now()
         });
       }
     });
   } else {
     words = createInitialWords();
   }
-
   persistStateImmediate();
   updateStats();
   resetStudyQueue();
+  resetQuiz();
   renderTable();
 }
 
-// === 3. 統計・UI更新 ===
 function updateStats() {
-  const total = words.length;
-  const mastered = words.filter(w => w.status === 2).length;
-  const learning = words.filter(w => w.status === 1).length;
-  const newCount = words.filter(w => w.status === 0).length;
-
-  document.getElementById("statTotal").textContent = total;
-  document.getElementById("statMastered").textContent = mastered;
-  document.getElementById("statLearning").textContent = learning;
-  document.getElementById("statNew").textContent = newCount;
+  document.getElementById("statTotal").textContent = words.length;
+  document.getElementById("statMastered").textContent = words.filter(w => w.status === 2).length;
+  document.getElementById("statLearning").textContent = words.filter(w => w.status === 1).length;
+  document.getElementById("statNew").textContent = words.filter(w => w.status === 0).length;
 }
 
 function switchTab(tabName, btn) {
   if (autoRunning && tabName !== "auto") stopAutoPlay();
+  clearTimeout(quizNextTimer);
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
   document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
   btn.classList.add("active");
   document.getElementById(`panel-${tabName}`).classList.add("active");
   if (tabName === "list") renderTable();
+  if (tabName === "quiz" && !quizCurrent) resetQuiz();
 }
 
-// === 4. 通常学習ロジック ===
 function getFilteredWords(filterType) {
   if (filterType === "unmastered") return words.filter(w => w.status !== 2);
   if (filterType === "new") return words.filter(w => w.status === 0);
@@ -578,142 +523,179 @@ function getFilteredWords(filterType) {
   return [...words];
 }
 
+// 通常学習
 function resetStudyQueue() {
-  const filter = document.getElementById("studyFilter").value;
-  studyQueue = getFilteredWords(filter);
-  studyIdx = 0;
-  renderStudyCard();
+  studyQueue = getFilteredWords(document.getElementById("studyFilter").value);
+  studyIdx = 0; renderStudyCard();
 }
-
 function shuffleStudyQueue() {
   for (let i = studyQueue.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [studyQueue[i], studyQueue[j]] = [studyQueue[j], studyQueue[i]];
   }
-  studyIdx = 0;
-  renderStudyCard();
+  studyIdx = 0; renderStudyCard();
 }
-
 function renderStudyCard() {
-  const cardEn = document.getElementById("cardEn");
-  const cardPos = document.getElementById("cardPos");
-  const cardJa = document.getElementById("cardJa");
-  const cardEx = document.getElementById("cardEx");
-  const answerArea = document.getElementById("answerArea");
-  const tapHint = document.getElementById("tapHint");
-  const cardIndex = document.getElementById("cardIndex");
-  const cardBadge = document.getElementById("cardStatusBadge");
-
+  const answerArea = document.getElementById("answerArea"), tapHint = document.getElementById("tapHint");
   if (studyQueue.length === 0) {
-    cardIndex.textContent = "0 / 0";
-    cardBadge.textContent = "";
-    cardEn.textContent = "該当する単語がありません 🎉";
-    cardPos.textContent = "";
-    answerArea.classList.add("hidden");
-    tapHint.classList.add("hidden");
-    return;
+    document.getElementById("cardIndex").textContent = "0 / 0";
+    document.getElementById("cardStatusBadge").textContent = "";
+    document.getElementById("cardEn").textContent = "該当する単語がありません 🎉";
+    document.getElementById("cardPos").textContent = "";
+    answerArea.classList.add("hidden"); tapHint.classList.add("hidden"); return;
   }
-
   if (studyIdx >= studyQueue.length) studyIdx = 0;
-  const w = studyQueue[studyIdx];
-  isRevealed = false;
-
-  cardIndex.textContent = `${studyIdx + 1} / ${studyQueue.length}`;
-  cardBadge.textContent = w.status === 2 ? "習得済み" : w.status === 1 ? "学習中" : "未学習";
-  cardEn.textContent = w.en;
-  cardPos.textContent = w.pos ? `[${w.pos}]` : "";
-  cardJa.textContent = w.ja;
-  cardEx.textContent = w.ex || "";
-
-  answerArea.classList.add("hidden");
-  tapHint.classList.remove("hidden");
+  const w = studyQueue[studyIdx]; isRevealed = false;
+  document.getElementById("cardIndex").textContent = `${studyIdx + 1} / ${studyQueue.length}`;
+  document.getElementById("cardStatusBadge").textContent = w.status === 2 ? "習得済み" : w.status === 1 ? "学習中" : "未学習";
+  document.getElementById("cardEn").textContent = w.en;
+  document.getElementById("cardPos").textContent = w.pos ? `[${w.pos}]` : "";
+  document.getElementById("cardJa").textContent = w.ja;
+  document.getElementById("cardEx").textContent = w.ex || "";
+  answerArea.classList.add("hidden"); tapHint.classList.remove("hidden");
 }
-
 function revealAnswer() {
   if (studyQueue.length === 0) return;
   isRevealed = true;
   document.getElementById("answerArea").classList.remove("hidden");
   document.getElementById("tapHint").classList.add("hidden");
 }
-
 function rateWord(newStatus) {
   if (studyQueue.length === 0) return;
-  const current = studyQueue[studyIdx];
-  const target = words.find(w => w.id === current.id);
-  if (target) {
-    target.status = newStatus;
-    target.reviews = (target.reviews || 0) + 1;
-    target.updatedAt = Date.now();
-  }
-  updateStats();
-  triggerAutoSave();
-
-  studyIdx++;
-  if (studyIdx >= studyQueue.length) {
-    resetStudyQueue();
-  } else {
-    renderStudyCard();
-  }
+  const target = words.find(w => w.id === studyQueue[studyIdx].id);
+  if (target) { target.status = newStatus; target.reviews = (target.reviews || 0) + 1; target.updatedAt = Date.now(); }
+  updateStats(); triggerAutoSave();
+  studyIdx++; studyIdx >= studyQueue.length ? resetStudyQueue() : renderStudyCard();
 }
-
 function speakText(text) {
   if (!("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
-  const uttr = new SpeechSynthesisUtterance(text);
-  uttr.lang = "en-US";
-  uttr.rate = 0.95;
+  const uttr = new SpeechSynthesisUtterance(text); uttr.lang = "en-US"; uttr.rate = 0.95;
   window.speechSynthesis.speak(uttr);
 }
+function speakCurrent() { if (studyQueue.length > 0) speakText(studyQueue[studyIdx].en); }
 
-function speakCurrent() {
-  if (studyQueue.length > 0) speakText(studyQueue[studyIdx].en);
+// 四択クイズ
+function resetQuiz() {
+  clearTimeout(quizNextTimer);
+  quizTotalCount = 0; quizCorrectCount = 0; quizStreak = 0;
+  quizPool = getFilteredWords(document.getElementById("quizFilter").value);
+  updateQuizScoreUI(); nextQuizQuestion();
 }
-
-// キーボードショートカット
-document.addEventListener("keydown", (e) => {
-  if (!document.getElementById("panel-study").classList.contains("active")) return;
-  if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
-  if (e.code === "Space") { e.preventDefault(); isRevealed ? speakCurrent() : revealAnswer(); }
-  if (e.key === "1") rateWord(0);
-  if (e.key === "2") rateWord(1);
-  if (e.key === "3") rateWord(2);
-});
-
-// === 5. 自動暗記モードロジック ===
-function toggleAutoPlay() {
-  autoRunning ? stopAutoPlay() : startAutoPlay();
+function updateQuizScoreUI() {
+  document.getElementById("quizProgress").textContent = `問題 ${quizTotalCount + 1}`;
+  document.getElementById("quizScoreText").textContent = `正解: ${quizCorrectCount} / ${quizTotalCount}（連続 ${quizStreak}）`;
 }
+function nextQuizQuestion() {
+  clearTimeout(quizNextTimer);
+  quizPool = getFilteredWords(document.getElementById("quizFilter").value);
+  const fbEl = document.getElementById("quizFeedback"), nextBtn = document.getElementById("quizNextBtn");
+  fbEl.classList.add("hidden"); nextBtn.classList.add("hidden");
+  document.getElementById("quizEx").textContent = "";
 
-function startAutoPlay() {
-  const filter = document.getElementById("autoFilter").value;
-  autoQueue = getFilteredWords(filter);
-  if (autoQueue.length === 0) {
-    alert("対象の単語がありません。フィルターを変更してください。");
+  if (quizPool.length === 0 || words.length < 4) {
+    quizCurrent = null;
+    document.getElementById("quizQuestion").textContent = "出題できる単語がありません 🎉";
+    document.getElementById("quizPos").textContent = "";
+    document.getElementById("quizChoices").innerHTML = "";
     return;
   }
-  autoRunning = true;
-  autoIdx = 0;
-  const btn = document.getElementById("autoToggleBtn");
-  btn.textContent = "■ 停止";
-  btn.className = "btn-danger";
+  quizAnswered = false;
+  quizCurrent = quizPool[Math.floor(Math.random() * quizPool.length)];
+  const distractors = [], usedIds = new Set([quizCurrent.id]);
+  for (const cand of [...words].sort(() => Math.random() - 0.5)) {
+    if (!usedIds.has(cand.id) && cand.ja !== quizCurrent.ja) {
+      usedIds.add(cand.id); distractors.push(cand);
+      if (distractors.length === 3) break;
+    }
+  }
+  quizChoicesData = [quizCurrent, ...distractors].sort(() => Math.random() - 0.5);
+  renderQuizQuestion();
+}
+function renderQuizQuestion() {
+  if (!quizCurrent) return;
+  const dir = document.getElementById("quizDirection").value;
+  updateQuizScoreUI();
+  document.getElementById("quizQuestion").textContent = dir === "en2ja" ? quizCurrent.en : quizCurrent.ja;
+  document.getElementById("quizPos").textContent = quizCurrent.pos ? `[${quizCurrent.pos}]` : "";
+  if (dir === "en2ja" && document.getElementById("quizVoice").checked) speakText(quizCurrent.en);
+  document.getElementById("quizChoices").innerHTML = quizChoicesData.map((item, idx) => `
+    <button class="choice-btn" id="qchoice_${idx}" onclick="selectQuizChoice(${idx})">
+      <span class="choice-num">${idx + 1}</span>
+      <span>${escapeHtml(dir === "en2ja" ? item.ja : item.en)}</span>
+    </button>
+  `).join("");
+}
+function selectQuizChoice(chosenIdx) {
+  if (quizAnswered || !quizCurrent) return;
+  quizAnswered = true; quizTotalCount++;
+  const isCorrect = quizChoicesData[chosenIdx].id === quizCurrent.id;
+  const fbEl = document.getElementById("quizFeedback");
+
+  quizChoicesData.forEach((item, idx) => {
+    const btn = document.getElementById(`qchoice_${idx}`);
+    btn.disabled = true;
+    if (item.id === quizCurrent.id) btn.classList.add("correct");
+    else if (idx === chosenIdx) btn.classList.add("wrong");
+  });
+
+  const target = words.find(w => w.id === quizCurrent.id);
+  if (target) {
+    target.reviews = (target.reviews || 0) + 1; target.updatedAt = Date.now();
+    if (isCorrect) target.status = target.status === 0 ? 1 : 2;
+    else target.status = 1;
+    updateStats(); triggerAutoSave();
+  }
+
+  if (isCorrect) {
+    quizCorrectCount++; quizStreak++;
+    fbEl.textContent = `○ 正解！ ${quizCurrent.en} ＝ ${quizCurrent.ja}`;
+    fbEl.className = "quiz-feedback fb-ok";
+  } else {
+    quizStreak = 0;
+    fbEl.textContent = `× 不正解… 正解は「${quizCurrent.en} ＝ ${quizCurrent.ja}」`;
+    fbEl.className = "quiz-feedback fb-ng";
+  }
+  fbEl.classList.remove("hidden");
+  document.getElementById("quizEx").textContent = quizCurrent.ex || "";
+  document.getElementById("quizNextBtn").classList.remove("hidden");
+  updateQuizScoreUI();
+  if (document.getElementById("quizVoice").checked) speakText(quizCurrent.en);
+  if (isCorrect && document.getElementById("quizAutoAdvance").checked) {
+    quizNextTimer = setTimeout(nextQuizQuestion, 900);
+  }
+}
+function speakQuizWord() { if (quizCurrent) speakText(quizCurrent.en); }
+
+document.addEventListener("keydown", (e) => {
+  if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+  if (document.getElementById("panel-study").classList.contains("active")) {
+    if (e.code === "Space") { e.preventDefault(); isRevealed ? speakCurrent() : revealAnswer(); }
+    if (e.key === "1") rateWord(0); if (e.key === "2") rateWord(1); if (e.key === "3") rateWord(2);
+  } else if (document.getElementById("panel-quiz").classList.contains("active")) {
+    if (["1", "2", "3", "4"].includes(e.key)) selectQuizChoice(Number(e.key) - 1);
+    else if ((e.code === "Space" || e.code === "Enter") && quizAnswered) { e.preventDefault(); nextQuizQuestion(); }
+  }
+});
+
+// 自動暗記モード
+function toggleAutoPlay() { autoRunning ? stopAutoPlay() : startAutoPlay(); }
+function startAutoPlay() {
+  autoQueue = getFilteredWords(document.getElementById("autoFilter").value);
+  if (autoQueue.length === 0) return alert("対象の単語がありません。");
+  autoRunning = true; autoIdx = 0;
+  const btn = document.getElementById("autoToggleBtn"); btn.textContent = "■ 停止"; btn.className = "btn-danger";
   runAutoStep();
 }
-
 function stopAutoPlay() {
-  autoRunning = false;
-  clearTimeout(autoTimer);
-  clearInterval(autoProgressTimer);
-  const btn = document.getElementById("autoToggleBtn");
-  btn.textContent = "▶ 自動暗記スタート";
-  btn.className = "btn-primary";
+  autoRunning = false; clearTimeout(autoTimer); clearInterval(autoProgressTimer);
+  const btn = document.getElementById("autoToggleBtn"); btn.textContent = "▶ 自動暗記スタート"; btn.className = "btn-primary";
   document.getElementById("autoPhase").textContent = "停止中";
   document.getElementById("autoProgressBar").style.width = "0%";
 }
-
 function animateProgress(durationMs) {
   clearInterval(autoProgressTimer);
-  const bar = document.getElementById("autoProgressBar");
-  const start = Date.now();
+  const bar = document.getElementById("autoProgressBar"), start = Date.now();
   bar.style.width = "0%";
   autoProgressTimer = setInterval(() => {
     const pct = Math.min(100, ((Date.now() - start) / durationMs) * 100);
@@ -721,17 +703,12 @@ function animateProgress(durationMs) {
     if (pct >= 100) clearInterval(autoProgressTimer);
   }, 50);
 }
-
 function runAutoStep() {
   if (!autoRunning) return;
   if (autoIdx >= autoQueue.length) autoIdx = 0;
-
   const w = autoQueue[autoIdx];
   const frontMs = Math.max(500, parseFloat(document.getElementById("autoDelayFront").value || 2.5) * 1000);
   const backMs = Math.max(500, parseFloat(document.getElementById("autoDelayBack").value || 2.5) * 1000);
-  const useVoice = document.getElementById("autoVoice").checked;
-
-  // フェーズ1: 英単語提示
   document.getElementById("autoIndex").textContent = `${autoIdx + 1} / ${autoQueue.length}`;
   document.getElementById("autoPhase").textContent = "英単語提示中...";
   document.getElementById("autoEn").textContent = w.en;
@@ -739,231 +716,130 @@ function runAutoStep() {
   document.getElementById("autoJa").textContent = w.ja;
   document.getElementById("autoEx").textContent = w.ex || "";
   document.getElementById("autoAnswerArea").classList.add("hidden");
-
-  if (useVoice) speakText(w.en);
+  if (document.getElementById("autoVoice").checked) speakText(w.en);
   animateProgress(frontMs);
-
   autoTimer = setTimeout(() => {
     if (!autoRunning) return;
-    // フェーズ2: 意味提示
     document.getElementById("autoPhase").textContent = "意味表示中...";
     document.getElementById("autoAnswerArea").classList.remove("hidden");
     animateProgress(backMs);
-
-    autoTimer = setTimeout(() => {
-      if (!autoRunning) return;
-      autoIdx++;
-      runAutoStep();
-    }, backMs);
+    autoTimer = setTimeout(() => { if (autoRunning) { autoIdx++; runAutoStep(); } }, backMs);
   }, frontMs);
 }
 
-// === 6. 一覧・検索 ===
+// 一覧・検索
 function renderTable() {
   const q = document.getElementById("searchInput").value.trim().toLowerCase();
   const st = document.getElementById("listStatusFilter").value;
-  const tbody = document.getElementById("wordTableBody");
-
-  const filtered = words.filter(w => {
-    const matchText = !q || w.en.toLowerCase().includes(q) || w.ja.toLowerCase().includes(q);
-    const matchSt = st === "all" || String(w.status) === st;
-    return matchText && matchSt;
-  });
-
-  tbody.innerHTML = filtered.map((w, idx) => {
-    const badgeClass = w.status === 2 ? "b-mastered" : w.status === 1 ? "b-learning" : "b-new";
-    const badgeText = w.status === 2 ? "習得済み" : w.status === 1 ? "学習中" : "未学習";
-    const customTag = w.isCustom ? ` <span style="font-size:0.72rem;color:var(--primary)">[追加]</span>` : "";
-    return `
-      <tr>
-        <td>${idx + 1}</td>
-        <td><strong>${escapeHtml(w.en)}</strong>${customTag} <button class="btn-outline" style="padding:2px 6px;font-size:0.75rem;" onclick="speakText('${escapeAttr(w.en)}')">🔊</button></td>
-        <td>${escapeHtml(w.pos)}</td>
-        <td>${escapeHtml(w.ja)}</td>
-        <td><span class="badge ${badgeClass}">${badgeText}</span></td>
-        <td>
-          <select onchange="changeWordStatus('${w.id}', this.value)" style="padding:4px;font-size:0.8rem;">
-            <option value="0" ${w.status===0?"selected":""}>未学習</option>
-            <option value="1" ${w.status===1?"selected":""}>学習中</option>
-            <option value="2" ${w.status===2?"selected":""}>習得済み</option>
-          </select>
-          ${w.isCustom ? `<button class="btn-danger" style="padding:3px 7px;font-size:0.75rem;margin-left:4px;" onclick="deleteCustomWord('${w.id}')">削除</button>` : ""}
-        </td>
-      </tr>
-    `;
+  const filtered = words.filter(w => (!q || w.en.toLowerCase().includes(q) || w.ja.toLowerCase().includes(q)) && (st === "all" || String(w.status) === st));
+  document.getElementById("wordTableBody").innerHTML = filtered.map((w, idx) => {
+    const bCls = w.status === 2 ? "b-mastered" : w.status === 1 ? "b-learning" : "b-new";
+    const bTxt = w.status === 2 ? "習得済み" : w.status === 1 ? "学習中" : "未学習";
+    const cTag = w.isCustom ? ` <span style="font-size:0.72rem;color:var(--primary)">[追加]</span>` : "";
+    return `<tr>
+      <td>${idx + 1}</td>
+      <td><strong>${escapeHtml(w.en)}</strong>${cTag} <button class="btn-outline" style="padding:2px 6px;font-size:0.75rem;" onclick="speakText('${escapeAttr(w.en)}')">🔊</button></td>
+      <td>${escapeHtml(w.pos)}</td><td>${escapeHtml(w.ja)}</td>
+      <td><span class="badge ${bCls}">${bTxt}</span></td>
+      <td>
+        <select onchange="changeWordStatus('${w.id}', this.value)" style="padding:4px;font-size:0.8rem;">
+          <option value="0" ${w.status===0?"selected":""}>未学習</option>
+          <option value="1" ${w.status===1?"selected":""}>学習中</option>
+          <option value="2" ${w.status===2?"selected":""}>習得済み</option>
+        </select>
+        ${w.isCustom ? `<button class="btn-danger" style="padding:3px 7px;font-size:0.75rem;margin-left:4px;" onclick="deleteCustomWord('${w.id}')">削除</button>` : ""}
+      </td>
+    </tr>`;
   }).join("");
 }
-
 function changeWordStatus(id, val) {
-  const target = words.find(w => w.id === id);
-  if (target) {
-    target.status = Number(val);
-    target.updatedAt = Date.now();
-    updateStats();
-    triggerAutoSave();
-    renderTable();
-  }
+  const t = words.find(w => w.id === id);
+  if (t) { t.status = Number(val); t.updatedAt = Date.now(); updateStats(); triggerAutoSave(); renderTable(); }
 }
-
 function deleteCustomWord(id) {
   if (!confirm("この追加単語を削除しますか？")) return;
-  words = words.filter(w => w.id !== id);
-  updateStats();
-  triggerAutoSave();
-  renderTable();
-  resetStudyQueue();
+  words = words.filter(w => w.id !== id); updateStats(); triggerAutoSave(); renderTable(); resetStudyQueue();
 }
 
-// === 7. 新規単語アップロード・一括追加機能 ===
+// アップロード・管理
 function parseAndMergeWords(newEntries) {
-  const existingMap = new Map(words.map(w => [w.en.toLowerCase(), w]));
-  let added = 0;
-  let updated = 0;
-
+  const map = new Map(words.map(w => [w.en.toLowerCase(), w]));
+  let added = 0, updated = 0;
   newEntries.forEach(item => {
-    const en = (item.en || "").trim();
-    const ja = (item.ja || "").trim();
+    const en = (item.en || "").trim(), ja = (item.ja || "").trim();
     if (!en || !ja) return;
-
     const key = en.toLowerCase();
-    if (existingMap.has(key)) {
-      const existing = existingMap.get(key);
-      existing.ja = ja;
-      if (item.pos) existing.pos = item.pos.trim();
-      if (item.ex) existing.ex = item.ex.trim();
-      existing.updatedAt = Date.now();
-      updated++;
+    if (map.has(key)) {
+      const ex = map.get(key); ex.ja = ja;
+      if (item.pos) ex.pos = item.pos.trim(); if (item.ex) ex.ex = item.ex.trim();
+      ex.updatedAt = Date.now(); updated++;
     } else {
-      const newWord = {
-        id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-        en: en,
-        ja: ja,
-        pos: (item.pos || "").trim(),
-        ex: (item.ex || "").trim(),
-        status: 0,
-        reviews: 0,
-        isCustom: true,
-        updatedAt: Date.now()
-      };
-      words.push(newWord);
-      existingMap.set(key, newWord);
-      added++;
+      const nw = { id: `custom_${Date.now()}_${Math.random().toString(36).slice(2,7)}`, en, ja, pos: (item.pos||"").trim(), ex: (item.ex||"").trim(), status: 0, reviews: 0, isCustom: true, updatedAt: Date.now() };
+      words.push(nw); map.set(key, nw); added++;
     }
   });
-
-  if (added > 0 || updated > 0) {
-    persistStateImmediate();
-    updateStats();
-    resetStudyQueue();
-    renderTable();
-  }
+  if (added > 0 || updated > 0) { persistStateImmediate(); updateStats(); resetStudyQueue(); renderTable(); }
   alert(`インポート完了: 新規追加 ${added}語 / 上書き更新 ${updated}語`);
 }
-
 function parseDelimitedText(text) {
-  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  const results = [];
-  lines.forEach((line, idx) => {
-    const sep = line.includes("\t") ? "\t" : ",";
-    const cols = line.split(sep).map(c => c.replace(/^["']|["']$/g, "").trim());
-    if (cols.length < 2) return;
-    // ヘッダ行スキップ
-    if (idx === 0 && /^(en|word|english|英単語)$/i.test(cols[0])) return;
-    results.push({ en: cols[0], ja: cols[1], pos: cols[2] || "", ex: cols[3] || "" });
-  });
-  return results;
+  return text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).reduce((acc, line, idx) => {
+    const cols = line.split(line.includes("\t") ? "\t" : ",").map(c => c.replace(/^["']|["']$/g, "").trim());
+    if (cols.length >= 2 && !(idx === 0 && /^(en|word|english|英単語)$/i.test(cols[0]))) {
+      acc.push({ en: cols[0], ja: cols[1], pos: cols[2] || "", ex: cols[3] || "" });
+    }
+    return acc;
+  }, []);
 }
-
-function handleFileUpload(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    const content = e.target.result;
+function handleFileUpload(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = (ev) => {
     try {
       if (file.name.toLowerCase().endsWith(".json")) {
-        const parsed = JSON.parse(content);
-        const arr = Array.isArray(parsed) ? parsed : (parsed.words || []);
-        parseAndMergeWords(arr);
-      } else {
-        const arr = parseDelimitedText(content);
-        parseAndMergeWords(arr);
-      }
-    } catch (err) {
-      alert("ファイルの読み込みに失敗しました。形式を確認してください。");
-    }
-    event.target.value = "";
+        const p = JSON.parse(ev.target.result);
+        parseAndMergeWords(Array.isArray(p) ? p : (p.words || []));
+      } else parseAndMergeWords(parseDelimitedText(ev.target.result));
+    } catch (err) { alert("読み込みに失敗しました。"); }
+    e.target.value = "";
   };
-  reader.readAsText(file, "UTF-8");
+  r.readAsText(file, "UTF-8");
 }
-
 function importFromTextarea() {
-  const text = document.getElementById("bulkTextarea").value;
-  const arr = parseDelimitedText(text);
-  if (arr.length === 0) {
-    alert("有効な単語データが見つかりませんでした。「英単語,意味」の形式で入力してください。");
-    return;
-  }
-  parseAndMergeWords(arr);
-  document.getElementById("bulkTextarea").value = "";
+  const arr = parseDelimitedText(document.getElementById("bulkTextarea").value);
+  if (arr.length === 0) return alert("「英単語,意味」の形式で入力してください。");
+  parseAndMergeWords(arr); document.getElementById("bulkTextarea").value = "";
 }
-
 function downloadTemplateCSV() {
-  const csv = "\uFEFFen,ja,pos,ex\nresilient,回復力のある,形,She is remarkably resilient.\nscrutinize,綿密に調べる,動,We must scrutinize the contract.\n";
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "vocab_template.csv";
-  a.click();
+  a.href = URL.createObjectURL(new Blob(["\uFEFFen,ja,pos,ex\nresilient,回復力のある,形,She is remarkably resilient.\n"], { type: "text/csv;charset=utf-8;" }));
+  a.download = "vocab_template.csv"; a.click();
 }
-
-// === 8. バックアップ出力・復元・リセット ===
 function exportBackup() {
-  const data = JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), words }, null, 2);
-  const blob = new Blob([data], { type: "application/json" });
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `vocab_backup_${new Date().toISOString().slice(0,10)}.json`;
-  a.click();
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), words }, null, 2)], { type: "application/json" }));
+  a.download = `vocab_backup_${new Date().toISOString().slice(0,10)}.json`; a.click();
 }
-
-function restoreBackup(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (e) => {
+function restoreBackup(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = (ev) => {
     try {
-      const parsed = JSON.parse(e.target.result);
-      if (!parsed || !Array.isArray(parsed.words)) throw new Error("Invalid format");
-      words = parsed.words;
-      persistStateImmediate();
-      updateStats();
-      resetStudyQueue();
-      renderTable();
-      alert(`バックアップから ${words.length}語 を復元しました。`);
-    } catch (err) {
-      alert("バックアップファイルの形式が正しくありません。");
-    }
-    event.target.value = "";
+      const p = JSON.parse(ev.target.result);
+      if (!Array.isArray(p.words)) throw new Error();
+      words = p.words; persistStateImmediate(); updateStats(); resetStudyQueue(); resetQuiz(); renderTable();
+      alert(`${words.length}語を復元しました。`);
+    } catch (err) { alert("形式が正しくありません。"); }
+    e.target.value = "";
   };
-  reader.readAsText(file, "UTF-8");
+  r.readAsText(file, "UTF-8");
 }
-
 function resetAllProgress() {
-  if (!confirm("すべての単語の学習ステータスを「未学習」に戻しますか？（追加した単語自体は残ります）")) return;
+  if (!confirm("学習ステータスをすべて未学習に戻しますか？")) return;
   words.forEach(w => { w.status = 0; w.reviews = 0; w.updatedAt = Date.now(); });
-  persistStateImmediate();
-  updateStats();
-  resetStudyQueue();
-  renderTable();
+  persistStateImmediate(); updateStats(); resetStudyQueue(); resetQuiz(); renderTable();
 }
-
-function escapeHtml(str) {
-  return String(str || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-}
-function escapeAttr(str) {
-  return String(str || "").replace(/'/g, "\\'");
-}
+function escapeHtml(s) { return String(s||"").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+function escapeAttr(s) { return String(s||"").replace(/'/g, "\\'"); }
 
 initApp();
 </script>
