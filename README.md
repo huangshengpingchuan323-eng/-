@@ -128,6 +128,23 @@
   .upload-box p { font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
   textarea.bulk-input { width: 100%; height: 120px; font-family: monospace; margin-bottom: 10px; }
 </style>
+/* スマホの縦画面（幅768px以下）用のレイアウト調整 */
+@media screen and (max-width: 768px) {
+  /* 全体のコンテナや枠の固定幅を解除 */
+  .container, .wrapper, main, section, div {
+    max-width: 100% !important;
+  }
+
+  /* 横並び（Flexbox）になっている要素を縦並びに変更 */
+  .row, .flex, nav ul, .cards {
+    flex-direction: column !important;
+  }
+
+  /* グリッドレイアウトを1列に変更 */
+  .grid {
+    grid-template-columns: 1fr !important;
+  }
+}
 </head>
 <body>
 <div class="container">
