@@ -1,6 +1,33 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  /* 画面全体の横はみ出しを防止 */
+  html, body {
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+    margin: 0 !important;
+    padding: 8px !important;
+    box-sizing: border-box !important;
+  }
+  * {
+    box-sizing: border-box !important;
+  }
+  /* コンテナやカード、ボタンの横幅をスマホ画面に合わせる */
+  div, section, main, header {
+    max-width: 100% !important;
+  }
+  /* 横並びのカードやボタンを折り返し・縦並びにして右端切れを防ぐ */
+  @media screen and (max-width: 768px) {
+    [style*="display: flex"], [style*="display:flex"], .stats, .tabs, .controls, .actions {
+      flex-wrap: wrap !important;
+    }
+    [style*="grid-template-columns"] {
+      grid-template-columns: 1fr !important;
+    }
+  }
+</style>
   <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -128,23 +155,6 @@
   .upload-box p { font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
   textarea.bulk-input { width: 100%; height: 120px; font-family: monospace; margin-bottom: 10px; }
 </style>
-/* スマホの縦画面（幅768px以下）用のレイアウト調整 */
-@media screen and (max-width: 768px) {
-  /* 全体のコンテナや枠の固定幅を解除 */
-  .container, .wrapper, main, section, div {
-    max-width: 100% !important;
-  }
-
-  /* 横並び（Flexbox）になっている要素を縦並びに変更 */
-  .row, .flex, nav ul, .cards {
-    flex-direction: column !important;
-  }
-
-  /* グリッドレイアウトを1列に変更 */
-  .grid {
-    grid-template-columns: 1fr !important;
-  }
-}
 </head>
 <body>
 <div class="container">
